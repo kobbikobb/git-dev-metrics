@@ -19,7 +19,7 @@ section { background: #1a1d27; border: 1px solid #2a2d3a; border-radius: 8px; pa
 <p>{{ months[0] }} through {{ months[-1] }} · {{ scope }} · Model-estimated categories</p>
 <small>An asterisk marks incomplete sync coverage. A gap means no selected repository was synced for that month.</small>
 {% for id, title, description in [
-  ('counts', 'Merged PRs', 'Monthly merged PR counts by category'),
+  ('counts', 'Merged PRs', 'Monthly merged PR counts by category and distinct active PR authors'),
   ('maintenance', 'Maintenance breakdown', 'Monthly maintenance PR counts by subtype'),
   ('feature', 'Feature work breakdown', 'Monthly feature PR counts by subtype')
 ] %}
@@ -41,9 +41,22 @@ function plot(id, field, categories) {
       label, borderColor: color, backgroundColor: color, borderWidth: 2,
       data: series.map(row => row ? (row[field][key] || 0) : null)
     }));
+  const scales = {y: {beginAtZero: true, ticks: {precision: 0}}};
+  if (id === 'counts') {
+    datasets.unshift({
+      label: 'Active PR authors', yAxisID: 'people', data: series.map(row => row?.active_authors ?? null),
+      borderColor: '#f4d58a', backgroundColor: '#f4d58a', borderWidth: 2,
+      borderDash: [1, 5], borderCapStyle: 'round'
+    });
+    scales.y.title = {display: true, text: 'Merged PRs'};
+    scales.people = {
+      position: 'right', beginAtZero: true, ticks: {precision: 0},
+      title: {display: true, text: 'People'}, grid: {drawOnChartArea: false}
+    };
+  }
   new Chart(document.getElementById(id), {type: 'line', data: {labels, datasets}, options: {
     responsive: true, maintainAspectRatio: false, interaction: {mode: 'index', intersect: false},
-    scales: {y: {beginAtZero: true, ticks: {precision: 0}}}
+    scales
   }});
 }
 plot('counts', 'counts', [
