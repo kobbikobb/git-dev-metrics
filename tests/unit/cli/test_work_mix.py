@@ -23,6 +23,9 @@ class TestWorkMix:
             prs = [
                 any_pr(number=n, merged_at=datetime(2026, 1, 1, tzinfo=UTC)) for n in range(1, 7)
             ]
+            prs[1]["user"]["login"] = "shared" if repo == "one" else "SHARED"
+            prs[2]["user"]["login"] = f"{repo}-author"
+            prs[3]["user"]["login"] = "automation[bot]"
             insert_prs(prs, "org", repo, 2026, 1, db)
             insert_prs(prs, "ORG", repo, 2026, 2, db)
         seal_month("org", "one", 2026, 4, db)
@@ -61,6 +64,7 @@ class TestWorkMix:
         assert data == {
             "2026-01": {
                 "partial": True,
+                "active_authors": 3 if filters else 4,
                 "counts": {
                     "unclear": 1,
                     "maintenance": 3 if filters else 5,
@@ -76,8 +80,13 @@ class TestWorkMix:
                     **({} if filters else {"new_capability": 1}),
                 },
             },
-            "2026-03": {"partial": False, "counts": {}, "subcategories": {}},
-            "2026-04": {"partial": not filters, "counts": {}, "subcategories": {}},
+            "2026-03": {"partial": False, "counts": {}, "subcategories": {}, "active_authors": 0},
+            "2026-04": {
+                "partial": not filters,
+                "counts": {},
+                "subcategories": {},
+                "active_authors": 0,
+            },
         }
 
     def test_should_explain_empty_cache(self, tmp_path: Path) -> None:
