@@ -26,6 +26,7 @@ class TestWorkMix:
             prs[1]["user"]["login"] = "shared" if repo == "one" else "SHARED"
             prs[2]["user"]["login"] = f"{repo}-author"
             prs[3]["user"]["login"] = "automation[bot]"
+            prs[4]["user"]["login"] = "unknown"
             insert_prs(prs, "org", repo, 2026, 1, db)
             insert_prs(prs, "ORG", repo, 2026, 2, db)
         seal_month("org", "one", 2026, 4, db)

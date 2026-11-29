@@ -16,7 +16,7 @@ WITH coverage AS (
 ), merges AS (
     SELECT lower(repo_org) AS org, lower(repo_name) AS repo,
            strftime('%Y-%m', merged_at) AS month, number,
-           max(nullif(lower(author_login), '')) AS author
+           max(nullif(lower(author_login), 'unknown')) AS author
     FROM prs WHERE strftime('%Y-%m', merged_at) BETWEEN ? AND ? GROUP BY 1, 2, 3, 4
 )
 SELECT s.org || '/' || s.repo AS repository, s.month, s.partial,
